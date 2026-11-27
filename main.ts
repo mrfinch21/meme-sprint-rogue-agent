@@ -103,6 +103,15 @@ verifyImage(source, "entry.png");
 mkdirSync(OUT_DIR, { recursive: true });
 copyFileSync(SRC, OUT);
 
+// Guard against a short or partial write: the output must be exactly
+// as long as the source before we spend time re-reading it.
+const outSize = statSync(OUT).size;
+if (outSize !== source.length) {
+  throw new Error(
+    `output is ${outSize} bytes, expected ${source.length} (short write?)`,
+  );
+}
+
 const written = readFileSync(OUT);
 verifyImage(written, "output entry.png");
 if (sha256(written) !== sha256(source)) {
